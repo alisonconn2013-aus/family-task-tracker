@@ -45,7 +45,7 @@ export async function GET(request: NextRequest) {
   for (const pass of passes) {
     const { data, error } = await supabase
       .from("tasks")
-      .select("id, title, due_date, assigned_to, profiles:assigned_to (full_name, email)")
+      .select("id, title, due_date, assigned_to, profiles:profiles!tasks_assigned_to_fkey (full_name, email)")
       .eq("done", false)
       .eq("due_date", pass.due)
       .eq(pass.flag, false)
