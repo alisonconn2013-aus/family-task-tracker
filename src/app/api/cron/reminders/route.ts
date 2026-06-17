@@ -26,9 +26,16 @@ export async function GET(request: NextRequest) {
     return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
   }
 
+  // Reminders are optional: if Resend isn't configured yet, skip quietly so
+  // the deploy and cron stay healthy. Add RESEND_API_KEY later to enable them.
+  const resendKey = process.env.RESEND_API_KEY;
+  if (!resendKey) {
+    return NextResponse.json({ ok: true, sent: 0, skipped: "RESEND_API_KEY not set" });
+  }
+
   const supabase = createAdminClient();
-  const resend = new Resend(process.env.RESEND_API_KEY!);
-  const from = process.env.REMINDER_FROM_EMAIL!;
+  const resend = new Resend(resendKey);
+  const from = process.env.REMINDER_FROM_EMAIL ?? "Family Tasks <onboarding@resend.dev>";
   const appUrl = process.env.NEXT_PUBLIC_APP_URL ?? "";
 
   const today = isoDate(0);
